@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zooz Dimmer Sync",
+        "description": "Link a Zooz dimmer switch to a set of smart bulbs. When the dimmer changes brightness, turns on, or turns off, the selected bulbs will mirror that state.",
+        "data": {
+          "dimmer_entity": "Zooz Dimmer Switch",
+          "bulb_entities": "Smart Bulbs to Control"
+        },
+        "data_description": {
+          "dimmer_entity": "The Zooz Z-Wave dimmer switch that will be used as the brightness source.",
+          "bulb_entities": "The smart bulbs whose brightness will follow the dimmer."
+        }
+      }
+    },
+    "error": {
+      "invalid_entities": "The dimmer switch cannot also be in the bulb list."
+    },
+    "abort": {
+      "already_configured": "This dimmer switch is already configured."
+    }
+  }
+}

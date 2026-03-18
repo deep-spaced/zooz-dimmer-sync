@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "zooz-dimmer-sync"
+version = "1.0.0"
+description = "Home Assistant custom integration that mirrors a Zooz Z-Wave dimmer switch to a set of smart bulbs"
+authors = []
+readme = "README.md"
+packages = [{include = "zooz_dimmer_sync", from = "custom_components"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+pytest-asyncio = "*"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
