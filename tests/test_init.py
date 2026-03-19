@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from custom_components.zooz_dimmer_sync.const import (
     CONF_BULB_ENTITIES,
     CONF_DIMMER_ENTITY,
+    CONF_RAMP_TIME,
 )
 from tests.ha_stubs import Event, State, STATE_ON, STATE_OFF
 
@@ -26,10 +27,10 @@ def _make_hass():
     return hass
 
 
-def _make_entry(dimmer="light.dimmer", bulbs=None):
+def _make_entry(dimmer="light.dimmer", bulbs=None, ramp_time=1.0):
     bulbs = bulbs or ["light.bulb1", "light.bulb2"]
     entry = MagicMock()
-    entry.data = {CONF_DIMMER_ENTITY: dimmer, CONF_BULB_ENTITIES: bulbs}
+    entry.data = {CONF_DIMMER_ENTITY: dimmer, CONF_BULB_ENTITIES: bulbs, CONF_RAMP_TIME: ramp_time}
     entry.async_on_unload = MagicMock()
     return entry
 
@@ -61,13 +62,13 @@ class TestAsyncSetupEntry:
 class TestHandleDimmerStateChange:
     """Tests for the inner _handle_dimmer_state_change callback."""
 
-    def _setup(self, dimmer="light.dimmer", bulbs=None):
+    def _setup(self, dimmer="light.dimmer", bulbs=None, ramp_time=1.0):
         """Set up integration and capture the registered callback."""
         from custom_components.zooz_dimmer_sync import async_setup_entry
 
         bulbs = bulbs or ["light.bulb1", "light.bulb2"]
         hass = _make_hass()
-        entry = _make_entry(dimmer, bulbs)
+        entry = _make_entry(dimmer, bulbs, ramp_time=ramp_time)
 
         captured = {}
 
@@ -107,7 +108,7 @@ class TestHandleDimmerStateChange:
         handler(_make_event(STATE_ON, {"brightness": 128}))
         asyncio.get_event_loop().run_until_complete(asyncio.sleep(0))
         hass.services.async_call.assert_awaited_once_with(
-            "light", "turn_on", {"entity_id": bulbs, "brightness": 128}, blocking=False
+            "light", "turn_on", {"entity_id": bulbs, "brightness": 128, "transition": 1.0}, blocking=False
         )
 
     def test_dimmer_on_without_brightness(self):
@@ -115,8 +116,22 @@ class TestHandleDimmerStateChange:
         handler(_make_event(STATE_ON))
         asyncio.get_event_loop().run_until_complete(asyncio.sleep(0))
         hass.services.async_call.assert_awaited_once_with(
-            "light", "turn_on", {"entity_id": bulbs}, blocking=False
+            "light", "turn_on", {"entity_id": bulbs, "transition": 1.0}, blocking=False
         )
+
+    def test_no_transition_when_ramp_time_zero(self):
+        hass, bulbs, handler = self._setup(ramp_time=0.0)
+        handler(_make_event(STATE_ON, {"brightness": 128}))
+        asyncio.get_event_loop().run_until_complete(asyncio.sleep(0))
+        service_data = hass.services.async_call.await_args.args[2]
+        assert "transition" not in service_data
+
+    def test_transition_uses_configured_ramp_time(self):
+        hass, bulbs, handler = self._setup(ramp_time=2.5)
+        handler(_make_event(STATE_ON, {"brightness": 200}))
+        asyncio.get_event_loop().run_until_complete(asyncio.sleep(0))
+        service_data = hass.services.async_call.await_args.args[2]
+        assert service_data["transition"] == 2.5
 
     def test_brightness_coerced_to_int(self):
         hass, bulbs, handler = self._setup()

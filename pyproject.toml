@@ -12,6 +12,7 @@ python = "^3.11"
 [tool.poetry.group.dev.dependencies]
 pytest = "*"
 pytest-asyncio = "*"
+voluptuous = "^0.16.0"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

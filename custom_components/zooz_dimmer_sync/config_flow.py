@@ -8,7 +8,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.selector import EntitySelector, EntitySelectorConfig
 
-from .const import CONF_BULB_ENTITIES, CONF_DIMMER_ENTITY, DOMAIN
+from .const import CONF_BULB_ENTITIES, CONF_DIMMER_ENTITY, CONF_RAMP_TIME, DOMAIN
 
 STEP_USER_SCHEMA = vol.Schema(
     {
@@ -17,6 +17,9 @@ STEP_USER_SCHEMA = vol.Schema(
         ),
         vol.Required(CONF_BULB_ENTITIES): EntitySelector(
             EntitySelectorConfig(domain="light", multiple=True)
+        ),
+        vol.Optional(CONF_RAMP_TIME, default=1.0): vol.All(
+            vol.Coerce(float), vol.Range(min=0, max=30)
         ),
     }
 )

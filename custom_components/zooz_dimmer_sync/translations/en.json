@@ -6,11 +6,13 @@
         "description": "Link a Zooz dimmer switch to a set of smart bulbs. When the dimmer changes brightness, turns on, or turns off, the selected bulbs will mirror that state.",
         "data": {
           "dimmer_entity": "Zooz Dimmer Switch",
-          "bulb_entities": "Smart Bulbs to Control"
+          "bulb_entities": "Smart Bulbs to Control",
+          "ramp_time": "Ramp time (seconds)"
         },
         "data_description": {
           "dimmer_entity": "The Zooz Z-Wave dimmer switch that will be used as the brightness source.",
-          "bulb_entities": "The smart bulbs whose brightness will follow the dimmer."
+          "bulb_entities": "The smart bulbs whose brightness will follow the dimmer.",
+          "ramp_time": "How long the bulbs should take to transition to a new brightness level. Set this to match your dimmer's ramp rate. Set to 0 to disable transitions."
         }
       }
     },

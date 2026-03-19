@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from custom_components.zooz_dimmer_sync.const import (
     CONF_BULB_ENTITIES,
     CONF_DIMMER_ENTITY,
+    CONF_RAMP_TIME,
     DOMAIN,
 )
 
@@ -36,6 +37,7 @@ def _make_flow():
 VALID_INPUT = {
     CONF_DIMMER_ENTITY: "light.dimmer",
     CONF_BULB_ENTITIES: ["light.bulb1", "light.bulb2"],
+    CONF_RAMP_TIME: 1.0,
 }
 
 

@@ -9,7 +9,7 @@ from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.event import async_track_state_change_event
 
-from .const import CONF_BULB_ENTITIES, CONF_DIMMER_ENTITY, DOMAIN
+from .const import CONF_BULB_ENTITIES, CONF_DIMMER_ENTITY, CONF_RAMP_TIME, DOMAIN
 
 if TYPE_CHECKING:
     from homeassistant.core import EventStateChangedData
@@ -21,6 +21,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Zooz Dimmer Sync from a config entry."""
     dimmer_entity: str = entry.data[CONF_DIMMER_ENTITY]
     bulb_entities: list[str] = entry.data[CONF_BULB_ENTITIES]
+    ramp_time: float = entry.data.get(CONF_RAMP_TIME, 0.0)
 
     @callback
     def _handle_dimmer_state_change(event: Event[EventStateChangedData]) -> None:
@@ -47,6 +48,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             brightness = new_state.attributes.get("brightness")
             if brightness is not None:
                 service_data["brightness"] = int(brightness)
+            if ramp_time > 0:
+                service_data["transition"] = ramp_time
 
             hass.async_create_task(
                 hass.services.async_call(
