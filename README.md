@@ -8,22 +8,50 @@ Zooz dimmers control load power directly, which means smart bulbs connected to t
 
 ## Installation
 
+### HACS (recommended)
+
+1. In Home Assistant, go to **HACS → Integrations → ⋮ → Custom repositories**.
+2. Add the URL of this repository and set the category to **Integration**.
+3. Search for **Zooz Dimmer Sync** and click **Download**.
+4. Restart Home Assistant.
+
+### Manual
+
 1. Copy the `custom_components/zooz_dimmer_sync/` directory into your Home Assistant `config/custom_components/` folder.
 2. Restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration** and search for **Zooz Dimmer Sync**.
-
-The integration has no external dependencies — it uses only built-in Home Assistant APIs.
 
 ## Configuration
 
-Setup is done through the UI:
+Go to **Settings → Devices & Services**, click **+ Add Integration**, and search for **Zooz Dimmer Sync**.
+
+### Prerequisites
+
+Before adding the integration, make sure:
+
+- Your Zooz dimmer is already set up in Home Assistant (via Z-Wave JS or another Z-Wave integration) and appears as a `light.*` entity.
+- Your smart bulbs are set up and each appears as a `light.*` entity.
+- The dimmer's load is **not** connected to the bulbs — the dimmer must be wired to run at full power at all times, with the bulbs powered independently (e.g. directly from the hot/neutral, or via a smart plug/switch left always-on).
+
+### Setup form
 
 | Field | Description |
 |---|---|
-| **Zooz Dimmer Switch** | The `light.*` entity for your Zooz dimmer (the source) |
-| **Smart Bulbs to Control** | One or more `light.*` entities that will follow the dimmer |
+| **Zooz Dimmer Switch** | The `light.*` entity for your Zooz dimmer — this is the source whose state will be forwarded |
+| **Smart Bulbs to Control** | One or more `light.*` entities that will mirror the dimmer |
 
-The dimmer entity cannot also appear in the bulb list. Each dimmer can only be configured once; adding the same dimmer a second time will be rejected.
+**Validation rules:**
+- The dimmer entity cannot also appear in the bulb list.
+- Each dimmer can only be configured once. Attempting to add the same dimmer a second time will show an "already configured" error.
+
+### Multiple dimmers
+
+Each Zooz Dimmer Sync entry controls one dimmer → one group of bulbs. To link additional dimmers, add the integration again (**Add Integration → Zooz Dimmer Sync**) and configure a different dimmer entity.
+
+### Reconfiguring bulbs
+
+To change which bulbs a dimmer controls, remove the integration entry (**Settings → Devices & Services → Zooz Dimmer Sync → ⋮ → Delete**) and add it again with the updated bulb list. There is no in-place edit flow.
+
+The integration has no external dependencies — it uses only built-in Home Assistant APIs.
 
 ## How it works
 
